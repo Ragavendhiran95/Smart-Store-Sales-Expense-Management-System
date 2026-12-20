@@ -17,6 +17,7 @@ import Reports from './pages/Reports';
 import Staff from './pages/Staff';
 import Salesforce from './pages/Salesforce';
 import Customers from './pages/Customers';
+import Settings from './pages/Settings';
 import TermsConditions from './pages/TermsConditions';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
@@ -89,6 +90,7 @@ function App() {
           <Route path="/customers" element={<PrivateRoute roles={['owner']}><Customers /></PrivateRoute>} />
           <Route path="/reports" element={<PrivateRoute roles={['owner']}><Reports /></PrivateRoute>} />
           <Route path="/staff" element={<PrivateRoute roles={['owner']}><Staff /></PrivateRoute>} />
+          <Route path="/settings" element={<PrivateRoute roles={['owner']}><Settings /></PrivateRoute>} />
           <Route path="/terms" element={<PrivateRoute roles={['owner']}><TermsConditions /></PrivateRoute>} />
           <Route path="/salesforce" element={<PrivateRoute roles={['owner']}><Salesforce /></PrivateRoute>} />
           <Route path="/" element={<RoleHome />} />

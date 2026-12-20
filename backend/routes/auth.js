@@ -86,8 +86,8 @@ router.post('/forgot-password', async (req, res) => {
 router.post('/reset-password/:token', async (req, res) => {
   try {
     const { password } = req.body;
-    if (typeof password !== 'string' || password.length < 8 || password.length > 128) {
-      return res.status(400).json({ message: 'Password must be 8–128 characters long.' });
+    if (typeof password !== 'string' || password.length < 10 || password.length > 128) {
+      return res.status(400).json({ message: 'Password must be 10–128 characters long.' });
     }
 
     const hashedToken = crypto.createHash('sha256').update(req.params.token).digest('hex');
@@ -137,8 +137,8 @@ router.post('/register', async (req, res) => {
     const normalizedPincode = clean(pincode).replace(/\D/g, '');
     const normalizedGst = clean(gstNumber).toUpperCase();
 
-    if (clean(password).length < 8 || clean(password).length > 128) {
-      return res.status(400).json({ message: 'Password must be 8–128 characters long.' });
+    if (clean(password).length < 10 || clean(password).length > 128) {
+      return res.status(400).json({ message: 'Password must be 10–128 characters long.' });
     }
     if (!/^[a-z0-9_.-]{3,30}$/.test(normalizedUsername)) {
       return res.status(400).json({ message: 'Username must be 3-30 characters and contain only letters, numbers, dot, underscore or hyphen.' });
@@ -290,7 +290,7 @@ router.post('/add-staff', auth, async (req, res) => {
     const mobileNumber = String(req.body.mobileNumber || '').replace(/\D/g, '');
     if (!name || !email || !password || !confirmPassword) return res.status(400).json({ message: 'Name, email, password and confirm password are required.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ message: 'Enter a valid email address.' });
-    if (password.length < 8 || password.length > 128) return res.status(400).json({ message: 'Password must be 8–128 characters long.' });
+    if (password.length < 10 || password.length > 128) return res.status(400).json({ message: 'Password must be 10–128 characters long.' });
     if (password !== confirmPassword) return res.status(400).json({ message: 'Password and confirm password do not match.' });
     if (mobileNumber && !/^\d{10}$/.test(mobileNumber)) return res.status(400).json({ message: 'Mobile number must contain 10 digits.' });
     const owner = await User.findOne({ _id: req.user.id, role: 'owner' });
@@ -390,7 +390,7 @@ router.patch('/staff/:id/reset-password', auth, async (req, res) => {
   try {
     if (req.user.role !== 'owner') return res.status(403).json({ message: 'Access denied' });
     const password = String(req.body.password || '');
-    if (password.length < 8 || password.length > 128) return res.status(400).json({ message: 'Password must be 8–128 characters long.' });
+    if (password.length < 10 || password.length > 128) return res.status(400).json({ message: 'Password must be 10–128 characters long.' });
     const staff = await User.findOne({ _id: req.params.id, ownerId: req.user.id, role: 'staff' });
     if (!staff) return res.status(404).json({ message: 'Staff member not found.' });
     staff.password = await bcrypt.hash(password, await bcrypt.genSalt(10));
