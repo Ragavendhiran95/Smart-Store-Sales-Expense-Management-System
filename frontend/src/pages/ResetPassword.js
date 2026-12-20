@@ -13,7 +13,7 @@ const ResetPassword = () => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError('');
-    if (password.length < 8) return setError('Password must be at least 8 characters long.');
+    if (password.length < 6) return setError('Password must be at least 6 characters long.');
     if (password !== confirmPassword) return setError('Passwords do not match.');
     setLoading(true);
     try {
@@ -38,11 +38,11 @@ const ResetPassword = () => {
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
             <label className="form-label fw-semibold">New Password</label>
-            <input type="password" className="form-control form-control-lg" placeholder="At least 8 characters" value={password} onChange={(e) => setPassword(e.target.value)} minLength={8} autoComplete="new-password" required />
+            <input type="password" className="form-control form-control-lg" placeholder="At least 6 characters" value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} autoComplete="new-password" required />
           </div>
           <div className="mb-4">
             <label className="form-label fw-semibold">Confirm New Password</label>
-            <input type="password" className="form-control form-control-lg" placeholder="Re-enter new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={8} autoComplete="new-password" required />
+            <input type="password" className="form-control form-control-lg" placeholder="Re-enter new password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} minLength={6} autoComplete="new-password" required />
           </div>
           <button type="submit" className="btn btn-primary btn-lg w-100" style={{ background: 'linear-gradient(135deg, #1a237e, #1565c0)', border: 'none' }} disabled={loading}>
             {loading ? 'Updating...' : 'Update Password'}

@@ -68,7 +68,7 @@ const Register = () => {
       return setError('Enter a valid email address.');
     }
     if (values.password !== values.confirmPassword) return setError('Passwords do not match.');
-    if (values.password.length < 8) return setError('Password must be at least 8 characters long.');
+    if (values.password.length < 6) return setError('Password must be at least 6 characters long.');
     if (!isValidIndianMobile(mobileNumber)) {
       return setError(`Enter a valid 10-digit Indian mobile number (6–9 start). Digits detected: ${mobileNumber.length}.`);
     }
@@ -128,7 +128,7 @@ const Register = () => {
       <div className="input-group">
         <input id={`register-${name}`} type={visible ? 'text' : 'password'} name={name}
           className="form-control" placeholder={placeholder} value={form[name]}
-          onChange={handleChange} required minLength={8} autoComplete="new-password" />
+          onChange={handleChange} required minLength={6} autoComplete="new-password" />
         <button type="button" className="btn btn-outline-secondary password-toggle"
           onClick={toggle} aria-label={visible ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
           aria-pressed={visible} title={visible ? 'Hide password' : 'Show password'}>
@@ -164,7 +164,7 @@ const Register = () => {
             {field('State', 'state', 'Enter shop state', { autoComplete: 'address-level1' })}
             {field('Pincode', 'pincode', '6-digit postal code', { inputMode: 'numeric', maxLength: 6, autoComplete: 'postal-code' })}
             {field('GST Number', 'gstNumber', 'Enter 15-character GSTIN', { optional: true, maxLength: 15 })}
-            {passwordField('Password', 'password', showPassword, () => setShowPassword((v) => !v), 'Create password (min. 8 characters)')}
+            {passwordField('Password', 'password', showPassword, () => setShowPassword((v) => !v), 'Create password (min. 6 characters)')}
             {passwordField('Confirm Password', 'confirmPassword', showConfirmPassword, () => setShowConfirmPassword((v) => !v), 'Re-enter password')}
           </div>
 
