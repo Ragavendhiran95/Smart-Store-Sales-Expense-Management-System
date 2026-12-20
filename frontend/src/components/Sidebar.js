@@ -2,49 +2,39 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const Sidebar = () => {
+const links = [
+  { to: '/dashboard', label: 'Dashboard', icon: '◈', owner: true },
+  { to: '/products', label: 'Inventory', icon: '▦' },
+  { to: '/sales/new', label: 'Create Bill', icon: '＋' },
+  { to: '/sales', label: 'Bill History', icon: '▤', owner: true },
+  { to: '/customers', label: 'Customers', icon: '♧', owner: true },
+  { to: '/reports', label: 'Reports & Analytics', icon: '⌁', owner: true },
+  { to: '/staff', label: 'Staff Management', icon: '♙', owner: true },
+  { to: '/settings', label: 'Settings', icon: '⚙', owner: true },
+  { to: '/terms', label: 'Terms & Conditions', icon: '§', owner: true },
+];
+
+export default function Sidebar({ isOpen = false, onClose = () => {}, collapsed = false, onToggle = () => {} }) {
   const { user } = useAuth();
-
-  return (
-    <div className="sidebar">
-      <div className="sidebar-brand">
-        <h5>☁️ CloudSales</h5>
-        <small>{user?.storeName}</small>
-      </div>
-      <nav className="sidebar-nav">
-        <NavLink to="/dashboard" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          <span className="icon">📊</span> Dashboard
-        </NavLink>
-        <NavLink to="/sales/new" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          <span className="icon">🛒</span> New Sale
-        </NavLink>
-        <NavLink to="/sales" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          <span className="icon">📋</span> Sales History
-        </NavLink>
-        <NavLink to="/products" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          <span className="icon">📦</span> Products
-        </NavLink>
-        <NavLink to="/reports" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-          <span className="icon">📈</span> Reports
-        </NavLink>
-        {user?.role === 'owner' && (
-          <NavLink to="/staff" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            <span className="icon">👥</span> Staff
-          </NavLink>
-        )}
-        {user?.role === 'owner' && (
-          <NavLink to="/salesforce" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
-            <span className="icon">☁️</span> Salesforce
-          </NavLink>
-        )}
-      </nav>
-      <div style={{ padding: '16px 20px', borderTop: '1px solid rgba(255,255,255,0.1)', marginTop: 'auto' }}>
-        <small style={{ color: 'rgba(255,255,255,0.5)' }}>
-          {user?.role === 'owner' ? '👑 Owner' : '👤 Staff'}: {user?.name}
-        </small>
-      </div>
+  const staff = user?.role === 'staff';
+  const photo = user?.profilePhotoUrl ? `${process.env.REACT_APP_API_URL || 'http://localhost:5000'}${user.profilePhotoUrl}` : '';
+  return <aside className={`sidebar ${isOpen ? 'sidebar-open' : ''} ${collapsed ? 'sidebar-collapsed' : ''}`}>
+    <div className="sidebar-brand">
+      <div className="brand-mark">S<span>✦</span></div>
+      <div className="brand-copy"><strong>SMART STORE</strong><small>CLOUD POS · BUSINESS SUITE</small></div>
+      <button className="sidebar-collapse" onClick={onToggle} aria-label="Collapse sidebar">‹</button>
     </div>
-  );
-};
-
-export default Sidebar;
+    <div className="sidebar-section-label">WORKSPACE</div>
+    <nav className="sidebar-nav">
+      {links.filter(item => !item.owner || !staff).map(item => <NavLink key={item.to} to={item.to} end className={({isActive}) => `nav-link ${isActive ? 'active' : ''}`} onClick={onClose} title={item.label}>
+        <span className="nav-icon">{item.icon}</span><span className="nav-label">{item.label}</span>{item.to === '/sales/new' && <span className="nav-live-dot" />}
+      </NavLink>)}
+      {staff && <div className="sidebar-staff-note">Staff workspace<br/><span>Inventory access · View only</span></div>}
+    </nav>
+    <div className="sidebar-bottom">
+      <div className="sidebar-profile-avatar">{photo ? <img src={photo} alt="Profile" /> : <span>{(user?.name || 'U').slice(0,1).toUpperCase()}</span>}</div>
+      <div className="sidebar-profile-copy"><strong>{user?.name || 'Store user'}</strong><small>{staff ? `STAFF · ${user?.staffId || ''}` : 'STORE OWNER'}</small></div>
+      <span className="profile-status" />
+    </div>
+  </aside>;
+}

@@ -82,7 +82,7 @@ class SalesforceService {
       const account = await this.apiCall('POST', '/sobjects/Account', {
         Name: name,
         Type: 'Customer',
-        Description: `Retail customer from ${storeName} - CloudSales System`,
+        Description: `Retail customer from ${storeName} - Smart Store Sales & Expense Management System`,
         AccountSource: 'Other'
       });
 
@@ -106,7 +106,7 @@ class SalesforceService {
         StageName: sale.status === 'completed' ? 'Closed Won' : 'Prospecting',
         CloseDate: closeDate,
         Amount: sale.totalAmount,
-        Description: `Sale from CloudSales System\nItems: ${sale.items.map(i => `${i.productName} x${i.quantity}`).join(', ')}\nPayment: ${sale.paymentMethod?.toUpperCase()}\nDiscount: ₹${sale.discount || 0}\nTax: ₹${sale.tax || 0}`,
+        Description: `Sale from Smart Store Sales & Expense Management System\nItems: ${sale.items.map(i => `${i.productName} x${i.quantity}`).join(', ')}\nPayment: ${sale.paymentMethod?.toUpperCase()}\nDiscount: ₹${sale.discount || 0}\nTax: ₹${sale.tax || 0}`,
         LeadSource: 'Other',
         Type: 'Existing Business'
       });
@@ -159,7 +159,7 @@ class SalesforceService {
         const newProduct = await this.apiCall('POST', '/sobjects/Product2', {
           Name: item.productName,
           IsActive: true,
-          Description: `Retail product synced from CloudSales`
+          Description: `Retail product synced from Smart Store`
         });
         productId = newProduct.id;
       }

@@ -1,7 +1,7 @@
 {
-  "name": "cloud-sales-backend",
+  "name": "smart-store-sales-expense-backend",
   "version": "1.0.0",
-  "description": "Cloud Sales Tracking System - Backend",
+  "description": "Smart Store Sales & Expense Management System - Backend",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

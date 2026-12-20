@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const Login = () => {
-  const [form, setForm] = useState({ email: '', password: '' });
+  const [form, setForm] = useState({ identifier: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleChange = e => setForm({ ...form, [e.target.name]: e.target.value });
 
@@ -16,8 +18,8 @@ const Login = () => {
     setError('');
     setLoading(true);
     try {
-      await login(form.email, form.password);
-      navigate('/dashboard');
+      const loggedInUser = await login(form.identifier, form.password);
+      navigate(loggedInUser.role === 'staff' ? '/sales/new' : '/dashboard', { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
     } finally {
@@ -30,36 +32,79 @@ const Login = () => {
       <div className="auth-card">
         <div className="text-center mb-4">
           <div style={{ fontSize: '2.5rem' }}>☁️</div>
-          <h3>CloudSales</h3>
-          <p className="text-muted mb-0">Sign in to your account</p>
+          <h3>Smart Store Sales & Expense Management System</h3>
+          <p className="text-muted mb-0">Simple billing, sales and stock management for your shop</p>
         </div>
 
+        {location.state?.registrationSuccess && (
+          <div className="alert alert-success py-2" role="status">
+            Registration successful! Please sign in with your username or email and password.
+          </div>
+        )}
         {error && <div className="alert alert-danger py-2">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
-            <label className="form-label fw-semibold">Email Address</label>
+            <label className="form-label fw-semibold">Email Address / Staff ID / Username</label>
             <input
-              type="email"
-              name="email"
+              type="text"
+              name="identifier"
               className="form-control form-control-lg"
-              placeholder="Enter email"
-              value={form.email}
+              placeholder="Enter email, Staff ID (e.g. STF001) or username"
+              value={form.identifier}
               onChange={handleChange}
               required
             />
           </div>
-          <div className="mb-4">
+          <div className="mb-2">
             <label className="form-label fw-semibold">Password</label>
-            <input
-              type="password"
-              name="password"
-              className="form-control form-control-lg"
-              placeholder="Enter password"
-              value={form.password}
-              onChange={handleChange}
-              required
-            />
+            <div className="position-relative">
+              <input
+                type={showPassword ? 'text' : 'password'}
+                name="password"
+                className="form-control form-control-lg"
+                style={{ paddingRight: '3rem' }}
+                placeholder="Enter password"
+                value={form.password}
+                onChange={handleChange}
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                className="btn btn-link text-secondary p-0 border-0"
+                onClick={() => setShowPassword(visible => !visible)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                aria-pressed={showPassword}
+                title={showPassword ? 'Hide password' : 'Show password'}
+                style={{
+                  position: 'absolute',
+                  right: '14px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  lineHeight: 1,
+                  textDecoration: 'none',
+                  zIndex: 5
+                }}
+              >
+                {showPassword ? (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                    <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 8.3 4.5 9 7-.3 1.1-1.1 2.4-2.3 3.5" />
+                    <path d="M6.6 6.6C4.6 7.8 3.4 9.8 3 12c.7 2.5 4 7 9 7 1 0 2-.2 2.9-.6" />
+                  </svg>
+                ) : (
+                  <svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                )}
+              </button>
+            </div>
+          </div>
+          <div className="text-end mb-3">
+            <Link to="/forgot-password" className="text-primary fw-semibold small">Forgot password?</Link>
           </div>
           <button
             type="submit"

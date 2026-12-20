@@ -1,10 +1,19 @@
-
 node_modules/
 .env
 .env.*
 !.env.example
-dist/
 build/
-coverage/
-*.log
 .DS_Store
+npm-debug.log*
+
+# User uploaded files
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# Local backup files
+*.bak
+*.backup
+
+# Private payment QR
+frontend/public/upi-qr.jpg
+frontend/src/upi-qr.jpg
