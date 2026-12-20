@@ -22,22 +22,8 @@ const Register = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [profilePhotoData, setProfilePhotoData] = useState('');
-  const [profilePhotoError, setProfilePhotoError] = useState('');
   const { register } = useAuth();
   const navigate = useNavigate();
-
-  const handlePhotoChange = (e) => {
-    const file = e.target.files?.[0];
-    setProfilePhotoError('');
-    if (!file) return;
-    if (!['image/jpeg', 'image/png'].includes(file.type)) { setProfilePhotoError('Please choose a JPG, JPEG or PNG image.'); e.target.value = ''; return; }
-    if (file.size > 2 * 1024 * 1024) { setProfilePhotoError('Photo must be 2 MB or smaller.'); e.target.value = ''; return; }
-    const reader = new FileReader();
-    reader.onload = () => setProfilePhotoData(String(reader.result || ''));
-    reader.onerror = () => setProfilePhotoError('Could not read this image. Please try another file.');
-    reader.readAsDataURL(file);
-  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -105,8 +91,7 @@ const Register = () => {
         state: values.state,
         pincode,
         gstNumber: values.gstNumber.toUpperCase(),
-        password: values.password,
-        profilePhotoData
+        password: values.password
       });
       navigate('/login', { replace: true, state: { registrationSuccess: true } });
     } catch (err) {
@@ -157,7 +142,7 @@ const Register = () => {
     <div className="auth-page">
       <div className="auth-card register-card">
         <div className="text-center mb-4">
-          <div style={{ fontSize: '2.5rem' }}>☁️</div>
+          <img src="/smart-store-logo.png" alt="Smart Store logo" style={{ width: '76px', height: '76px', objectFit: 'contain', display: 'block', margin: '0 auto 0.5rem' }} />
           <h3>Register Your Store</h3>
           <p className="text-muted mb-0">Create your shop owner account</p>
         </div>
@@ -165,11 +150,6 @@ const Register = () => {
         {error && <div className="alert alert-danger py-2" role="alert">{error}</div>}
 
         <form onSubmit={handleSubmit} noValidate>
-          <div className="text-center mb-3">
-            {profilePhotoData ? <img src={profilePhotoData} alt="Owner profile preview" style={{ width: 96, height: 96, borderRadius: '50%', objectFit: 'cover', border: '3px solid #e5eaf3' }} /> : <div aria-label="No profile photo selected" style={{ width: 96, height: 96, borderRadius: '50%', background: '#e9eef8', color: '#8292ad', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 38, border: '3px solid #e5eaf3' }}>👤</div>}
-            <div className="mt-2"><label className="form-label fw-semibold" htmlFor="register-profile-photo">Owner Profile Photo <span className="text-muted fw-normal">(Optional · JPG/PNG · Max 2 MB)</span></label><input id="register-profile-photo" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" className="form-control" onChange={handlePhotoChange} /></div>
-            {profilePhotoError && <div className="text-danger small mt-1">{profilePhotoError}</div>}
-          </div>
           <div className="row g-3">
             {field('Full Name', 'name', 'Enter owner name', { autoComplete: 'name' })}
             {field('Username', 'username', 'Create a username', { autoComplete: 'username' })}

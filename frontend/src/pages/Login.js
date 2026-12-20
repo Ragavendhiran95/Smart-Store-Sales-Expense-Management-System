@@ -31,7 +31,7 @@ const Login = () => {
     <div className="auth-page">
       <div className="auth-card">
         <div className="text-center mb-4">
-          <div style={{ fontSize: '2.5rem' }}>☁️</div>
+          <img src="/smart-store-logo.png" alt="Smart Store logo" style={{ width: '112px', height: '112px', objectFit: 'contain', display: 'block', margin: '0 auto 0.5rem' }} />
           <h3>Smart Store Sales & Expense Management System</h3>
           <p className="text-muted mb-0">Simple billing, sales and stock management for your shop</p>
         </div>
