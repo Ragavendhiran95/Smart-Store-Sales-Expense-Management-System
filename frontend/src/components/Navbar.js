@@ -22,7 +22,7 @@ export default function Navbar({ onMenuClick = () => {} }) {
           <span className="navbar-avatar">{photo ? <img src={photo} alt="" /> : (user?.name || 'U').slice(0,1).toUpperCase()}</span>
           <span className="navbar-user-copy"><strong>{user?.name || 'Account'}</strong><small>{user?.role === 'staff' ? 'STAFF MEMBER' : 'OWNER ACCOUNT'}</small></span><span className="profile-chevron">⌄</span>
         </button>
-        {profileOpen && <div className="profile-dropdown"><div className="dropdown-identity"><strong>{user?.name}</strong><small>{user?.email || user?.role}</small></div>{user?.role === 'owner' && <button onClick={() => {navigate('/settings');setProfileOpen(false);}}>⚙ &nbsp; Account settings</button>}<button className="dropdown-logout" onClick={signOut}>↗ &nbsp; Sign out</button></div>}
+        {profileOpen && <div className="profile-dropdown"><div className="dropdown-identity"><strong>{user?.name}</strong><small>{user?.email || user?.role}</small></div><button className="dropdown-logout" onClick={signOut}>↗ &nbsp; Sign out</button></div>}
       </div>
     </div>
   </header>;

@@ -10,7 +10,6 @@ const links = [
   { to: '/customers', label: 'Customers', icon: '♧', owner: true },
   { to: '/reports', label: 'Reports & Analytics', icon: '⌁', owner: true },
   { to: '/staff', label: 'Staff Management', icon: '♙', owner: true },
-  { to: '/settings', label: 'Settings', icon: '⚙', owner: true },
   { to: '/terms', label: 'Terms & Conditions', icon: '§', owner: true },
 ];
 
