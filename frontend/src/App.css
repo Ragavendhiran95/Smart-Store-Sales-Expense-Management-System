@@ -1189,3 +1189,40 @@ body { color: var(--ss-text) !important; background-color: var(--ss-bg) !importa
 @media(max-width:1100px){.customers-v2-list-head{align-items:flex-start;flex-direction:column}.customers-v2-tools{width:100%}.customers-v2-search{width:auto;flex:1}.customers-v2-stats{gap:10px}.customers-v2-stat{padding:12px;gap:10px}.customers-v2-stat .stat-icon{width:41px;height:41px;flex-basis:41px}}
 @media(max-width:760px){.customers-v2{padding-top:0}.customers-v2-hero{align-items:flex-start;flex-direction:column}.customers-v2-hero-actions{width:100%;justify-content:space-between}.customers-v2-total{min-width:0;flex:1}.customers-v2-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.customers-v2-stat{min-height:80px}.customers-v2-tools{flex-wrap:wrap}.customers-v2-search{flex-basis:100%;width:100%}.customers-v2-tools select{flex:1}.customers-v2-pagination{align-items:flex-start;flex-direction:column}.customers-v2-modal{padding:19px 16px}.customers-v2-form-grid{grid-template-columns:1fr}.customers-v2-form-grid .form-notes{grid-column:auto}.customers-v2-detail-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:420px){.customers-v2-title-icon{width:49px;height:49px;flex-basis:49px}.customers-v2-title h1{font-size:22px}.customers-v2-title p{font-size:12px}.customers-v2-hero-actions{align-items:stretch;flex-direction:column}.customers-v2-stats{gap:8px}.customers-v2-stat{padding:10px;gap:8px}.customers-v2-stat .stat-icon{width:34px;height:34px;flex-basis:34px;font-size:19px}.customers-v2-stat strong{font-size:18px}.customers-v2-stat small{font-size:11px}.customers-v2-detail-grid{grid-template-columns:1fr}.customers-v2-modal-actions{flex-direction:column-reverse}.customers-v2-modal-actions button{width:100%}}
+
+
+/* Auth pages: fit the viewport and remove the outer browser scrollbar.
+   Long registration forms scroll inside their card instead of the whole page. */
+html:has(.auth-page),
+body:has(.auth-page),
+body:has(.auth-page) #root {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden !important;
+}
+.auth-page {
+  width: 100%;
+  height: 100vh;
+  min-height: 100vh;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.auth-card {
+  box-sizing: border-box;
+  max-height: calc(100vh - 40px);
+}
+.auth-card.register-card {
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (max-width: 576px) {
+  .auth-page {
+    height: 100vh;
+    min-height: 100vh;
+    overflow-y: auto;
+  }
+  .auth-card.register-card {
+    max-height: none;
+  }
+}
