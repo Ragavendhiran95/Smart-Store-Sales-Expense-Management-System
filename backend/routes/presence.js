@@ -1,38 +1,45 @@
 const express = require('express');
 const router = express.Router();
 const User = require('../models/User');
+const LoginSession = require('../models/LoginSession');
 const auth = require('../middleware/auth');
 
-// Owners and their staff send a heartbeat while signed in.
-// A staff heartbeat updates the parent store owner's presence.
 router.post('/heartbeat', auth, async (req, res) => {
   try {
-    const account = await User.findById(req.user.id)
-      .select('_id role ownerId isActive')
-      .lean();
-
-    if (!account || account.isActive === false) {
-      return res.status(401).json({ message: 'Account is not active.' });
+    if (!['owner', 'staff'].includes(req.user.role)) return res.status(200).json({ message: 'Presence heartbeat accepted.' });
+    const now = new Date();
+    const ownerId = req.user.ownerId;
+    await User.updateOne({ _id: ownerId, role: 'owner', isActive: true, approvalStatus: 'approved' }, { $set: { lastSeenAt: now } });
+    if (req.user.sessionId) {
+      await LoginSession.updateOne(
+        { _id: req.user.sessionId, userId: req.user.id, status: 'active' },
+        { $set: { lastSeenAt: now } }
+      );
     }
-
-    let ownerId = null;
-    if (account.role === 'owner') {
-      ownerId = account._id;
-    } else if (account.role === 'staff' && account.ownerId) {
-      ownerId = account.ownerId;
-    } else {
-      return res.status(200).json({ message: 'Presence heartbeat accepted.' });
-    }
-
-    await User.updateOne(
-      { _id: ownerId, role: 'owner', isActive: true, approvalStatus: 'approved' },
-      { $set: { lastSeenAt: new Date() } }
-    );
-
-    return res.status(200).json({ message: 'Presence heartbeat accepted.' });
+    return res.json({ message: 'Presence heartbeat accepted.' });
   } catch (err) {
     console.error('Presence heartbeat error:', err.message);
     return res.status(500).json({ message: 'Unable to update presence.' });
+  }
+});
+
+router.post('/logout', auth, async (req, res) => {
+  try {
+    if (req.user.sessionId) {
+      const now = new Date();
+      const session = await LoginSession.findOne({ _id: req.user.sessionId, userId: req.user.id, status: 'active' });
+      if (session) {
+        session.status = 'logged_out';
+        session.logoutAt = now;
+        session.lastSeenAt = now;
+        session.durationSeconds = Math.max(0, Math.floor((now - session.loginAt) / 1000));
+        await session.save();
+      }
+    }
+    return res.json({ message: 'Logout recorded.' });
+  } catch (err) {
+    console.error('Presence logout error:', err.message);
+    return res.status(500).json({ message: 'Unable to record logout.' });
   }
 });
 

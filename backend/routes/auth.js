@@ -3,6 +3,7 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const LoginSession = require('../models/LoginSession');
 const Counter = require('../models/Counter');
 const auth = require('../middleware/auth');
 const crypto = require('crypto');
@@ -244,8 +245,32 @@ router.post('/login', async (req, res) => {
     }
 
     const ownerId = user.role === 'owner' ? user._id : user.ownerId;
+    let sessionId = null;
+    if (['owner', 'staff'].includes(user.role) && ownerId) {
+      const now = new Date();
+      // A new login closes any older still-open session for this same account.
+      const previousSessions = await LoginSession.find({ userId: user._id, status: 'active' });
+      for (const previous of previousSessions) {
+        previous.status = 'expired';
+        previous.logoutAt = previous.lastSeenAt || previous.loginAt;
+        previous.durationSeconds = Math.max(0, Math.floor((previous.logoutAt - previous.loginAt) / 1000));
+        await previous.save();
+      }
+      const session = await LoginSession.create({
+        storeOwnerId: ownerId,
+        userId: user._id,
+        userName: user.name,
+        userEmail: user.email,
+        userRole: user.role,
+        staffId: user.staffId || '',
+        loginAt: now,
+        lastSeenAt: now,
+        status: 'active'
+      });
+      sessionId = String(session._id);
+    }
     const token = jwt.sign(
-      { id: user._id, role: user.role, ownerId },
+      { id: user._id, role: user.role, ownerId, sessionId },
       process.env.JWT_SECRET,
       { expiresIn: '7d' }
     );

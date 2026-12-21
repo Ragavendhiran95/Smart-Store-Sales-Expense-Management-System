@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const router = express.Router();
 const User = require('../models/User');
+const LoginSession = require('../models/LoginSession');
 const auth = require('../middleware/auth');
 
 router.use(auth);
@@ -48,6 +49,42 @@ router.get('/stores', async (req, res) => {
   } catch (err) {
     console.error('Admin stores error:', err.message);
     res.status(500).json({ message: 'Unable to load store requests.' });
+  }
+});
+
+router.get('/stores/:id/history', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid store ID.' });
+    const store = await User.findOne({ _id: req.params.id, role: 'owner' }).select('_id storeName');
+    if (!store) return res.status(404).json({ message: 'Store not found.' });
+
+    // Treat a session with no heartbeat for 2 minutes as an unexpected disconnect.
+    const cutoff = new Date(Date.now() - 2 * 60 * 1000);
+    const staleSessions = await LoginSession.find({
+      storeOwnerId: store._id, status: 'active', lastSeenAt: { $lt: cutoff }
+    }).select('_id loginAt lastSeenAt');
+    for (const session of staleSessions) {
+      session.status = 'expired';
+      session.logoutAt = session.lastSeenAt || session.loginAt;
+      session.durationSeconds = Math.max(0, Math.floor((session.logoutAt - session.loginAt) / 1000));
+      await session.save();
+    }
+
+    const sessions = await LoginSession.find({ storeOwnerId: store._id })
+      .sort({ loginAt: -1 }).limit(500).lean();
+    const now = Date.now();
+    res.json({
+      store: { id: store._id, storeName: store.storeName },
+      sessions: sessions.map(item => ({
+        ...item,
+        durationSeconds: item.status === 'active'
+          ? Math.max(0, Math.floor((now - new Date(item.loginAt).getTime()) / 1000))
+          : item.durationSeconds
+      }))
+    });
+  } catch (err) {
+    console.error('Admin session history error:', err.message);
+    res.status(500).json({ message: 'Unable to load login history.' });
   }
 });
 

@@ -27,7 +27,7 @@ module.exports = async function (req, res, next) {
     }
     const ownerId = account.role === 'owner' ? account._id : account.ownerId;
     if (account.role !== 'admin' && !ownerId) return res.status(403).json({ message: 'Store account is not available.' });
-    req.user = { id: String(account._id), role: account.role, ownerId: ownerId ? String(ownerId) : null, staffId: account.staffId || '', name: account.name, email: account.email };
+    req.user = { id: String(account._id), role: account.role, ownerId: ownerId ? String(ownerId) : null, staffId: account.staffId || '', name: account.name, email: account.email, sessionId: decoded.sessionId || null };
     return next();
   } catch (err) {
     return res.status(401).json({ message: 'Token is not valid' });
