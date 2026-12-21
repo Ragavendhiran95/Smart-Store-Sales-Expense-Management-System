@@ -1216,13 +1216,37 @@ body:has(.auth-page) #root {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* Mobile registration: allow the document itself to scroll.  The previous
+   fixed-height/overflow-hidden auth shell clipped the lower form fields on
+   Android browsers and could trap touch scrolling inside the card. */
 @media (max-width: 576px) {
-  .auth-page {
-    height: 100vh;
-    min-height: 100vh;
-    overflow-y: auto;
+  html:has(.auth-page),
+  body:has(.auth-page),
+  body:has(.auth-page) #root {
+    height: auto !important;
+    min-height: 100% !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
   }
+
+  .auth-page {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: visible;
+    padding: 12px;
+  }
+
   .auth-card.register-card {
+    width: 100%;
     max-height: none;
+    height: auto;
+    overflow: visible;
+    margin: 0 auto;
+    padding: 24px 18px;
+    overscroll-behavior: auto;
   }
 }
