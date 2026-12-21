@@ -19,6 +19,7 @@ import Salesforce from './pages/Salesforce';
 import Customers from './pages/Customers';
 import Settings from './pages/Settings';
 import TermsConditions from './pages/TermsConditions';
+import AdminDashboard from './pages/AdminDashboard';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 
@@ -48,7 +49,8 @@ const AppLayout = ({ children, loading }) => {
 const PrivateRoute = ({ children, roles }) => {
   const { user, loading } = useAuth();
   if (!user && !loading) return <Navigate to="/login" replace />;
-  if (user && roles && !roles.includes(user.role)) return <Navigate to={user.role === 'staff' ? '/sales/new' : '/dashboard'} replace />;
+  if (user && user.role === 'admin' && (!roles || !roles.includes('admin'))) return <Navigate to="/admin" replace />;
+  if (user && roles && !roles.includes(user.role)) return <Navigate to={user.role === 'admin' ? '/admin' : user.role === 'staff' ? '/sales/new' : '/dashboard'} replace />;
   return <AppLayout loading={loading && !user}>{children}</AppLayout>;
 };
 
@@ -64,13 +66,13 @@ const PublicRoute = ({ children }) => {
       </div>
     );
   }
-  return !user ? children : <Navigate to={user.role === 'staff' ? '/sales/new' : '/dashboard'} replace />;
+  return !user ? children : <Navigate to={user.role === 'admin' ? '/admin' : user.role === 'staff' ? '/sales/new' : '/dashboard'} replace />;
 };
 
 function RoleHome() {
   const { user, loading } = useAuth();
   if (loading) return null;
-  return <Navigate to={user?.role === 'staff' ? '/sales/new' : user ? '/dashboard' : '/login'} replace />;
+  return <Navigate to={user?.role === 'admin' ? '/admin' : user?.role === 'staff' ? '/sales/new' : user ? '/dashboard' : '/login'} replace />;
 }
 
 function App() {
@@ -82,6 +84,7 @@ function App() {
           <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
           <Route path="/forgot-password" element={<PublicRoute><ForgotPassword /></PublicRoute>} />
           <Route path="/reset-password/:token" element={<PublicRoute><ResetPassword /></PublicRoute>} />
+          <Route path="/admin" element={<PrivateRoute roles={['admin']}><AdminDashboard /></PrivateRoute>} />
           <Route path="/dashboard" element={<PrivateRoute roles={['owner']}><Dashboard /></PrivateRoute>} />
           <Route path="/products" element={<PrivateRoute><Products /></PrivateRoute>} />
           <Route path="/sales" element={<PrivateRoute roles={['owner']}><Sales /></PrivateRoute>} />

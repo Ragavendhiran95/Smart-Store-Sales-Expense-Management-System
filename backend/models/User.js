@@ -26,11 +26,16 @@ const UserSchema = new mongoose.Schema({
   },
   role: {
     type: String,
-    enum: ['owner', 'staff'],
+    enum: ['owner', 'staff', 'admin'],
     default: 'owner'
   },
   staffId: { type: String, unique: true, sparse: true, trim: true, uppercase: true },
   isActive: { type: Boolean, default: true },
+  // Missing status on legacy records defaults to approved so current users keep access.
+  approvalStatus: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'approved', index: true },
+  approvalNote: { type: String, default: '', trim: true, maxlength: 500 },
+  approvedAt: { type: Date, default: null },
+  approvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   storeOpeningDate: { type: Date, default: null },
   storeName: {
     type: String,

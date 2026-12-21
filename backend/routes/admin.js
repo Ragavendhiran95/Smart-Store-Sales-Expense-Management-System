@@ -1,0 +1,81 @@
+const express = require('express');
+const mongoose = require('mongoose');
+const router = express.Router();
+const User = require('../models/User');
+const auth = require('../middleware/auth');
+
+router.use(auth);
+router.use((req, res, next) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ message: 'Super Admin access only.' });
+  next();
+});
+
+router.get('/overview', async (req, res) => {
+  try {
+    const [totalStores, pendingStores, approvedStores, rejectedStores, totalStaff] = await Promise.all([
+      User.countDocuments({ role: 'owner' }),
+      User.countDocuments({ role: 'owner', approvalStatus: 'pending' }),
+      User.countDocuments({ role: 'owner', approvalStatus: 'approved' }),
+      User.countDocuments({ role: 'owner', approvalStatus: 'rejected' }),
+      User.countDocuments({ role: 'staff' })
+    ]);
+    res.json({ totalStores, pendingStores, approvedStores, rejectedStores, totalStaff });
+  } catch (err) {
+    console.error('Admin overview error:', err.message);
+    res.status(500).json({ message: 'Unable to load admin overview.' });
+  }
+});
+
+router.get('/stores', async (req, res) => {
+  try {
+    const status = ['pending', 'approved', 'rejected'].includes(req.query.status) ? req.query.status : null;
+    const filter = { role: 'owner' };
+    if (status) filter.approvalStatus = status;
+    const stores = await User.find(filter)
+      .select('-password -passwordResetToken -passwordResetExpires')
+      .sort({ createdAt: -1 }).limit(500).lean();
+    res.json(stores.map(store => ({ ...store, approvalStatus: store.approvalStatus || 'approved' })));
+  } catch (err) {
+    console.error('Admin stores error:', err.message);
+    res.status(500).json({ message: 'Unable to load store requests.' });
+  }
+});
+
+router.patch('/stores/:id/approval', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid store ID.' });
+    const status = String(req.body.status || '').toLowerCase();
+    const note = String(req.body.note || '').trim().slice(0, 500);
+    if (!['approved', 'rejected'].includes(status)) return res.status(400).json({ message: 'Choose approve or reject.' });
+    if (status === 'rejected' && !note) return res.status(400).json({ message: 'Please enter a reason for rejection.' });
+    const store = await User.findOne({ _id: req.params.id, role: 'owner' });
+    if (!store) return res.status(404).json({ message: 'Store request not found.' });
+    store.approvalStatus = status;
+    store.approvalNote = status === 'rejected' ? note : '';
+    store.approvedAt = status === 'approved' ? new Date() : null;
+    store.approvedBy = status === 'approved' ? req.user.id : null;
+    await store.save();
+    res.json({ message: status === 'approved' ? 'Store approved successfully.' : 'Store request rejected.', store: { id: store._id, approvalStatus: store.approvalStatus, approvalNote: store.approvalNote } });
+  } catch (err) {
+    console.error('Admin approval error:', err.message);
+    res.status(500).json({ message: 'Unable to update store approval.' });
+  }
+});
+
+router.patch('/stores/:id/active', async (req, res) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(400).json({ message: 'Invalid store ID.' });
+    if (typeof req.body.isActive !== 'boolean') return res.status(400).json({ message: 'isActive must be true or false.' });
+    const store = await User.findOneAndUpdate(
+      { _id: req.params.id, role: 'owner', approvalStatus: 'approved' },
+      { $set: { isActive: req.body.isActive } }, { new: true }
+    ).select('_id name storeName isActive');
+    if (!store) return res.status(404).json({ message: 'Approved store not found.' });
+    res.json({ message: req.body.isActive ? 'Store activated.' : 'Store suspended.', store });
+  } catch (err) {
+    console.error('Admin store status error:', err.message);
+    res.status(500).json({ message: 'Unable to update store status.' });
+  }
+});
+
+module.exports = router;

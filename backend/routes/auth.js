@@ -186,12 +186,17 @@ router.post('/register', async (req, res) => {
       pincode: normalizedPincode,
       gstNumber: normalizedGst,
       profilePhotoUrl: profilePhotoData ? saveProfilePhoto(profilePhotoData) : '',
-      role: 'owner'
+      role: 'owner',
+      approvalStatus: 'pending',
+      approvalNote: '',
+      approvedAt: null,
+      approvedBy: null
     });
 
     await user.save();
     return res.status(201).json({
-      message: 'Registration successful. Please sign in with your username or email and password.'
+      message: 'Registration submitted successfully. Your store is waiting for admin approval. You can sign in after it is approved.',
+      approvalStatus: 'pending'
     });
   } catch (err) {
     console.error('Registration error:', err);
@@ -231,6 +236,12 @@ router.post('/login', async (req, res) => {
     if (!isMatch) {
       return res.status(400).json({ message: 'Invalid username/email or password.' });
     }
+    if (user.role === 'owner' && user.approvalStatus === 'pending') {
+      return res.status(403).json({ message: 'Your store registration is pending admin approval. You will be able to sign in after approval.' });
+    }
+    if (user.role === 'owner' && user.approvalStatus === 'rejected') {
+      return res.status(403).json({ message: user.approvalNote ? `Your store registration was rejected: ${user.approvalNote}` : 'Your store registration was rejected. Please contact the administrator.' });
+    }
 
     const ownerId = user.role === 'owner' ? user._id : user.ownerId;
     const token = jwt.sign(
@@ -253,6 +264,7 @@ router.post('/login', async (req, res) => {
         username: user.username || '',
         email: user.email,
         role: user.role,
+        approvalStatus: user.approvalStatus || 'approved',
         staffId: user.staffId || '',
         mobileNumber: user.mobileNumber || '',
         storeName,

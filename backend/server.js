@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const dotenv = require('dotenv');
 const { securityHeaders, sanitizeBody, createRateLimiter } = require('./middleware/security');
+const User = require('./models/User');
 
 dotenv.config({ path: path.join(__dirname, '.env') });
 
@@ -63,6 +64,7 @@ app.use('/uploads', express.static(uploadsDir, { dotfiles: 'deny', index: false,
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/admin', require('./routes/admin'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/sales', require('./routes/sales'));
 app.use('/api/reports', require('./routes/reports'));
@@ -90,8 +92,14 @@ if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32 || process.env
 
 mongoose.set('strictQuery', true);
 mongoose.connect(MONGO_URI, { serverSelectionTimeoutMS: 10000 })
-  .then(() => {
+  .then(async () => {
     console.log('MongoDB Connected');
+    // Backfill only legacy store-owner records with no approval field. Existing owners stay approved.
+    const legacyOwners = await User.updateMany(
+      { role: 'owner', approvalStatus: { $exists: false } },
+      { $set: { approvalStatus: 'approved', approvalNote: '', approvedAt: null, approvedBy: null } }
+    );
+    if (legacyOwners.modifiedCount) console.log(`Preserved ${legacyOwners.modifiedCount} existing store owner account(s) as approved.`);
     const PORT = Number(process.env.PORT) || 5000;
     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
   })

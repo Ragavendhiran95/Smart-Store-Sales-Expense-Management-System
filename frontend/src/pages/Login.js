@@ -19,7 +19,7 @@ const Login = () => {
     setLoading(true);
     try {
       const loggedInUser = await login(form.identifier, form.password);
-      navigate(loggedInUser.role === 'staff' ? '/sales/new' : '/dashboard', { replace: true });
+      navigate(loggedInUser.role === 'admin' ? '/admin' : loggedInUser.role === 'staff' ? '/sales/new' : '/dashboard', { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed');
     } finally {
@@ -37,8 +37,8 @@ const Login = () => {
         </div>
 
         {location.state?.registrationSuccess && (
-          <div className="alert alert-success py-2" role="status">
-            Registration successful! Please sign in with your username or email and password.
+          <div className="alert alert-info py-2" role="status">
+            Registration submitted! Your store is now waiting for Super Admin approval. You can sign in after approval.
           </div>
         )}
         {error && <div className="alert alert-danger py-2">{error}</div>}

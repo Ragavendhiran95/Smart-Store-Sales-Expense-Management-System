@@ -1273,3 +1273,23 @@ body:has(.auth-page) #root {
     margin: auto 0;
   }
 }
+
+/* Super Admin workspace */
+.admin-dashboard { max-width: 1600px; color: var(--ss-text, #20243a); }
+.admin-eyebrow { color: #6556d9; font-size: .72rem; font-weight: 800; letter-spacing: .12em; margin-bottom: .35rem; }
+.admin-stat-card { min-height: 132px; border: 1px solid var(--ss-border, #e5e7ef); border-radius: 16px; background: var(--ss-card, #fff); padding: 18px; display: flex; flex-direction: column; gap: 5px; transition: border-color .18s, box-shadow .18s, transform .18s; }
+.admin-stat-card:hover, .admin-stat-card.selected { border-color: #7767e8; box-shadow: 0 8px 24px rgba(73, 59, 160, .1); transform: translateY(-1px); }
+.admin-stat-card span { color: #697086; font-size: .82rem; font-weight: 650; }
+.admin-stat-card strong { font-size: 2rem; line-height: 1.15; color: var(--ss-text, #20243a); }
+.admin-stat-card small { color: #7b8192; font-size: .72rem; }
+.admin-panel { border: 1px solid var(--ss-border, #e5e7ef); background: var(--ss-card, #fff); border-radius: 18px; padding: 20px; box-shadow: 0 8px 28px rgba(30, 35, 70, .045); }
+.admin-store-table { min-width: 900px; }
+.admin-store-table thead th { color: #777e91; font-size: .72rem; text-transform: uppercase; letter-spacing: .045em; white-space: nowrap; border-bottom-color: var(--ss-border, #e5e7ef); }
+.admin-store-table td { font-size: .82rem; color: var(--ss-text, #30364b); }
+.admin-store-table td small { display: block; color: #82889a; margin-top: 3px; }
+.admin-status { display: inline-flex; border-radius: 999px; padding: 5px 9px; font-size: .72rem; font-weight: 750; }
+.admin-status.pending { color: #946200; background: #fff4d6; }
+.admin-status.approved { color: #187647; background: #e1f6e9; }
+.admin-status.rejected { color: #b42318; background: #ffebe9; }
+.admin-empty { padding: 44px 12px; text-align: center; color: #82889a; }
+@media (max-width: 575.98px) { .admin-panel { padding: 14px; border-radius: 14px; } .admin-stat-card { min-height: 116px; padding: 13px; } .admin-stat-card strong { font-size: 1.7rem; } }
