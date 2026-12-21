@@ -35,6 +35,10 @@ export default function AdminDashboard() {
   const [actionId, setActionId] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [historyStore, setHistoryStore] = useState(null);
+  const [historyRows, setHistoryRows] = useState([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState('');
 
   const loadData = useCallback(async (options = {}) => {
     const silent = options && options.silent === true;
@@ -82,6 +86,31 @@ export default function AdminDashboard() {
     finally { setActionId(''); }
   };
 
+  const openHistory = async (store) => {
+    setHistoryStore(store);
+    setHistoryRows([]);
+    setHistoryError('');
+    setHistoryLoading(true);
+    try {
+      const response = await axios.get(`/api/admin/stores/${store._id}/history`);
+      setHistoryRows(response.data.sessions || []);
+    } catch (err) {
+      setHistoryError(err.response?.data?.message || 'Unable to load login history.');
+    } finally {
+      setHistoryLoading(false);
+    }
+  };
+
+  const formatDateTime = (value) => value ? new Date(value).toLocaleString() : '—';
+  const formatDuration = (seconds = 0) => {
+    const total = Math.max(0, Number(seconds) || 0);
+    const days = Math.floor(total / 86400);
+    const hours = Math.floor((total % 86400) / 3600);
+    const minutes = Math.floor((total % 3600) / 60);
+    const secs = total % 60;
+    return [days ? `${days}d` : '', hours ? `${hours}h` : '', minutes ? `${minutes}m` : '', `${secs}s`].filter(Boolean).join(' ');
+  };
+
   const stats = [
     ['Total Stores', overview.totalStores, 'all'],
     ['Pending Requests', overview.pendingStores, 'pending'],
@@ -126,6 +155,7 @@ export default function AdminDashboard() {
               ? <span className="text-danger small fw-semibold">Suspended</span>
               : <PresenceStatus isOnline={store.isOnline === true} />}</td>
             <td className="text-end"><div className="d-flex justify-content-end flex-wrap gap-1">
+              <button className="btn btn-sm btn-outline-primary" onClick={() => openHistory(store)}>View History</button>
               {(store.approvalStatus || 'approved') === 'pending' && <><button className="btn btn-sm btn-success" disabled={!!actionId} onClick={() => updateApproval(store, 'approved')}>{actionId === String(store._id) ? 'Saving…' : 'Approve'}</button><button className="btn btn-sm btn-outline-danger" disabled={!!actionId} onClick={() => updateApproval(store, 'rejected')}>Reject</button></>}
               {(store.approvalStatus || 'approved') === 'approved' && <button className={`btn btn-sm ${store.isActive === false ? 'btn-success' : 'btn-outline-danger'}`} disabled={!!actionId} onClick={() => toggleStore(store)}>{store.isActive === false ? 'Activate' : 'Suspend'}</button>}
               {(store.approvalStatus || 'approved') === 'rejected' && <button className="btn btn-sm btn-outline-primary" disabled={!!actionId} onClick={() => updateApproval(store, 'approved')}>Approve</button>}
@@ -133,6 +163,31 @@ export default function AdminDashboard() {
           </tr>)}</tbody>
         </table></div>}
     </section>
+    {historyStore && <div role="dialog" aria-modal="true" aria-labelledby="login-history-title" onClick={(event) => { if (event.target === event.currentTarget) setHistoryStore(null); }}
+      style={{ position: 'fixed', inset: 0, zIndex: 1050, background: 'rgba(15, 23, 42, .55)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
+      <section className="bg-white rounded-4 shadow-lg w-100" style={{ maxWidth: 1100, maxHeight: '85vh', overflow: 'auto', padding: 22 }}>
+        <div className="d-flex justify-content-between align-items-center gap-3 mb-3">
+          <div><h2 id="login-history-title" className="h5 fw-bold mb-1">Login History</h2><p className="text-muted small mb-0">{historyStore.storeName} — owner and staff sessions</p></div>
+          <button className="btn btn-outline-secondary btn-sm" onClick={() => setHistoryStore(null)}>Close ✕</button>
+        </div>
+        {historyError && <div className="alert alert-danger">{historyError}</div>}
+        {historyLoading ? <div className="text-center py-4"><span className="spinner-border text-primary" /></div> :
+          <div className="table-responsive"><table className="table table-sm table-hover align-middle">
+            <thead><tr><th>User</th><th>Role</th><th>Login time</th><th>Logout / Last seen</th><th>Duration</th><th>Status</th></tr></thead>
+            <tbody>{historyRows.length === 0 ? <tr><td colSpan="6" className="text-center text-muted py-4">No login history recorded yet. New logins will appear here.</td></tr> :
+              historyRows.map(row => <tr key={row._id}>
+                <td><strong>{row.userName || 'Unknown user'}</strong><small>{row.userEmail || ''}{row.staffId ? ` · ${row.staffId}` : ''}</small></td>
+                <td className="text-capitalize">{row.userRole}</td>
+                <td>{formatDateTime(row.loginAt)}</td>
+                <td>{row.logoutAt ? formatDateTime(row.logoutAt) : row.status === 'active' ? 'Still logged in' : formatDateTime(row.lastSeenAt)}</td>
+                <td>{formatDuration(row.durationSeconds)}</td>
+                <td><span className={`badge ${row.status === 'active' ? 'bg-success' : row.status === 'logged_out' ? 'bg-secondary' : 'bg-warning text-dark'}`}>{row.status === 'logged_out' ? 'Logged out' : row.status === 'expired' ? 'Session expired' : 'Live'}</span></td>
+              </tr>)}</tbody>
+            </table></div>}
+        <p className="text-muted small mb-0">Times are shown in your browser's local time. A missing manual logout is recorded as Session expired using the last heartbeat time.</p>
+      </section>
+    </div>}
+
     <p className="text-muted small mt-3 mb-0">Staff accounts are counted under their store and are not treated as separate store registrations. Live means the owner or one of the store&apos;s staff accounts sent a heartbeat within the last 2 minutes.</p>
   </div>;
 }

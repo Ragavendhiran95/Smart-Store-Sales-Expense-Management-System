@@ -82,6 +82,14 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    const currentToken = localStorage.getItem('token');
+    if (currentToken) {
+      axios.post('/api/presence/logout', {}, {
+        headers: { Authorization: `Bearer ${currentToken}` }
+      }).catch(() => {
+        // If the browser is offline, the server will mark the session expired after heartbeats stop.
+      });
+    }
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     delete axios.defaults.headers.common['Authorization'];
