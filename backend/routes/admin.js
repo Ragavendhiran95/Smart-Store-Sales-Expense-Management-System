@@ -34,7 +34,17 @@ router.get('/stores', async (req, res) => {
     const stores = await User.find(filter)
       .select('-password -passwordResetToken -passwordResetExpires')
       .sort({ createdAt: -1 }).limit(500).lean();
-    res.json(stores.map(store => ({ ...store, approvalStatus: store.approvalStatus || 'approved' })));
+    const now = Date.now();
+    res.json(stores.map(store => {
+      const lastSeen = store.lastSeenAt ? new Date(store.lastSeenAt).getTime() : 0;
+      const isOnline = Boolean(lastSeen && Number.isFinite(lastSeen) && now >= lastSeen && now - lastSeen <= 2 * 60 * 1000);
+      return {
+        ...store,
+        approvalStatus: store.approvalStatus || 'approved',
+        isOnline,
+        lastSeenAt: store.lastSeenAt || null
+      };
+    }));
   } catch (err) {
     console.error('Admin stores error:', err.message);
     res.status(500).json({ message: 'Unable to load store requests.' });

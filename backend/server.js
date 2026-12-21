@@ -104,6 +104,7 @@ app.use('/uploads', express.static(uploadsDir, {
 
 // Routes
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/presence', require('./routes/presence'));
 app.use('/api/admin', require('./routes/admin'));
 app.use('/api/products', require('./routes/products'));
 app.use('/api/sales', require('./routes/sales'));

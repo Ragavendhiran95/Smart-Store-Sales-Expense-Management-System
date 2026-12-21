@@ -25,6 +25,22 @@ export const AuthProvider = ({ children }) => {
     }
   }, [token]);
 
+  // Update store presence while an owner or staff account is signed in.
+  // The backend maps staff heartbeats to their parent store owner.
+  useEffect(() => {
+    if (!token || !user || !['owner', 'staff'].includes(user.role)) return undefined;
+
+    const sendHeartbeat = () => {
+      axios.post('/api/presence/heartbeat').catch(() => {
+        // Temporary network failures are harmless; the dashboard expires old heartbeats.
+      });
+    };
+
+    sendHeartbeat();
+    const heartbeatTimer = setInterval(sendHeartbeat, 30000);
+    return () => clearInterval(heartbeatTimer);
+  }, [token, user?.role]);
+
   const fetchUser = async () => {
     try {
       const res = await axios.get('/api/auth/me');

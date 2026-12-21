@@ -31,6 +31,8 @@ const UserSchema = new mongoose.Schema({
   },
   staffId: { type: String, unique: true, sparse: true, trim: true, uppercase: true },
   isActive: { type: Boolean, default: true },
+  // Updated by authenticated owner/staff heartbeat; used for Live/Inactive display.
+  lastSeenAt: { type: Date, default: null, index: true },
   // Missing status on legacy records defaults to approved so current users keep access.
   approvalStatus: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'approved', index: true },
   approvalNote: { type: String, default: '', trim: true, maxlength: 500 },

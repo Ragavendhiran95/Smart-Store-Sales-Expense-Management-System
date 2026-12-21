@@ -3,6 +3,30 @@ import axios from 'axios';
 
 const statusLabel = (status) => ({ pending: 'Pending', approved: 'Approved', rejected: 'Rejected' }[status] || 'Approved');
 
+function PresenceStatus({ isOnline }) {
+  return <span
+    title={isOnline ? 'Recent heartbeat received' : 'No heartbeat received in the last 2 minutes'}
+    style={{
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 7,
+      whiteSpace: 'nowrap',
+      fontSize: '0.875rem',
+      fontWeight: 600,
+      color: isOnline ? '#16834a' : '#dc2626'
+    }}
+  >
+    <span aria-hidden="true" style={{
+      width: 9,
+      height: 9,
+      borderRadius: '50%',
+      display: 'inline-block',
+      backgroundColor: isOnline ? '#16a34a' : '#dc2626'
+    }} />
+    {isOnline ? 'Live' : 'Inactive'}
+  </span>;
+}
+
 export default function AdminDashboard() {
   const [overview, setOverview] = useState({ totalStores: 0, pendingStores: 0, approvedStores: 0, rejectedStores: 0, totalStaff: 0 });
   const [stores, setStores] = useState([]);
@@ -12,8 +36,10 @@ export default function AdminDashboard() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const loadData = useCallback(async () => {
-    setLoading(true); setError('');
+  const loadData = useCallback(async (options = {}) => {
+    const silent = options && options.silent === true;
+    if (!silent) setLoading(true);
+    setError('');
     try {
       const [summary, list] = await Promise.all([
         axios.get('/api/admin/overview'),
@@ -22,10 +48,16 @@ export default function AdminDashboard() {
       setOverview(summary.data); setStores(list.data);
     } catch (err) {
       setError(err.response?.data?.message || 'Unable to load admin data. Please sign in again.');
-    } finally { setLoading(false); }
+    } finally { if (!silent) setLoading(false); }
   }, [filter]);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    loadData();
+    const presenceRefresh = setInterval(() => {
+      loadData({ silent: true });
+    }, 30000);
+    return () => clearInterval(presenceRefresh);
+  }, [loadData]);
 
   const updateApproval = async (store, status) => {
     const note = status === 'rejected' ? window.prompt('Enter the reason for rejecting this store request:') : '';
@@ -90,7 +122,9 @@ export default function AdminDashboard() {
             <td>{[store.city, store.state].filter(Boolean).join(', ') || '—'}<small>{store.pincode || ''}</small></td>
             <td>{store.createdAt ? new Date(store.createdAt).toLocaleDateString() : '—'}</td>
             <td><span className={`admin-status ${store.approvalStatus || 'approved'}`}>{statusLabel(store.approvalStatus || 'approved')}</span></td>
-            <td>{store.isActive === false ? <span className="text-danger small fw-semibold">Suspended</span> : <span className="text-success small fw-semibold">Active</span>}</td>
+            <td>{store.isActive === false
+              ? <span className="text-danger small fw-semibold">Suspended</span>
+              : <PresenceStatus isOnline={store.isOnline === true} />}</td>
             <td className="text-end"><div className="d-flex justify-content-end flex-wrap gap-1">
               {(store.approvalStatus || 'approved') === 'pending' && <><button className="btn btn-sm btn-success" disabled={!!actionId} onClick={() => updateApproval(store, 'approved')}>{actionId === String(store._id) ? 'Saving…' : 'Approve'}</button><button className="btn btn-sm btn-outline-danger" disabled={!!actionId} onClick={() => updateApproval(store, 'rejected')}>Reject</button></>}
               {(store.approvalStatus || 'approved') === 'approved' && <button className={`btn btn-sm ${store.isActive === false ? 'btn-success' : 'btn-outline-danger'}`} disabled={!!actionId} onClick={() => toggleStore(store)}>{store.isActive === false ? 'Activate' : 'Suspend'}</button>}
@@ -99,6 +133,6 @@ export default function AdminDashboard() {
           </tr>)}</tbody>
         </table></div>}
     </section>
-    <p className="text-muted small mt-3 mb-0">Staff accounts are counted under their store and are not treated as separate store registrations.</p>
+    <p className="text-muted small mt-3 mb-0">Staff accounts are counted under their store and are not treated as separate store registrations. Live means the owner or one of the store&apos;s staff accounts sent a heartbeat within the last 2 minutes.</p>
   </div>;
 }
