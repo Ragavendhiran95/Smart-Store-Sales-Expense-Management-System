@@ -1250,3 +1250,26 @@ body:has(.auth-page) #root {
     overscroll-behavior: auto;
   }
 }
+
+
+/* Center short authentication cards on mobile while keeping long registration scrollable. */
+@media (max-width: 576px) {
+  .auth-page:not(:has(.register-card)) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: auto;
+    padding: 16px;
+    box-sizing: border-box;
+  }
+
+  .auth-page:not(:has(.register-card)) .auth-card {
+    width: 100%;
+    max-height: calc(100dvh - 32px);
+    margin: auto 0;
+  }
+}
